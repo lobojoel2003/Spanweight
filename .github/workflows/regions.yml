@@ -33,7 +33,7 @@ jobs:
       - run: npm run build:libs
       - name: Build region
         run: npm run region -w @spanweight/data -- --preset "${{ inputs.preset }}" --nbi-year "${{ inputs.nbi_year }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: region-${{ inputs.preset }}
           path: tools/data/out/*.json

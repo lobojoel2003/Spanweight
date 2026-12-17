@@ -45,7 +45,7 @@ jobs:
         if: matrix.node == 22
         run: |
           node -e "const s=require('./coverage/coverage-summary.json').total;const r=k=>s[k].pct+'%';console.log('Lines',r('lines'),'Branches',r('branches'),'Functions',r('functions'))" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: matrix.node == 22
         with:
           name: coverage
@@ -77,7 +77,7 @@ jobs:
         run: |
           mkdir -p packs
           npm pack -w @spanweight/clearance -w @spanweight/router --pack-destination packs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: spanweight-build-${{ github.run_number }}
           path: |
@@ -104,7 +104,7 @@ jobs:
           SPANWEIGHT_BUILD_NUMBER: ${{ github.run_number }}
       - name: Run Playwright
         run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
