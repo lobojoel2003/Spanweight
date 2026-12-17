@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   PRESET_MACHINES,
   getRuleSet,
@@ -292,9 +292,10 @@ export function App() {
   }, [tripKey, !!plan]);
 
   // --- Persistence & URL ------------------------------------------------------
-  useEffect(() => save('settings', settings), [settings]);
-  useEffect(() => save('machines', customMachines), [customMachines]);
-  useEffect(() => save('advisories', advisories), [advisories]);
+  // Layout effects: saved before the change is painted, so nothing is lost if the app closes at once.
+  useLayoutEffect(() => save('settings', settings), [settings]);
+  useLayoutEffect(() => save('machines', customMachines), [customMachines]);
+  useLayoutEffect(() => save('advisories', advisories), [advisories]);
   const shareState = useMemo<ShareState>(() => {
     const s: ShareState = {
       region: regionFile?.id ?? regionId,
@@ -307,7 +308,7 @@ export function App() {
     if (settings.rulesId !== 'auto') s.rules = settings.rulesId;
     return s;
   }, [regionFile, regionId, profile, cfgId, loadFraction, from, to, settings.rulesId]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!regionFile) return;
     const persisted: Persisted = {
       region: regionFile.id,
