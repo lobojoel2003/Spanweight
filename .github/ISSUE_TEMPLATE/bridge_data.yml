@@ -1,0 +1,23 @@
+name: Bridge or road data problem
+description: A bridge, posting or road in a region is wrong, missing, or joined to the wrong road.
+labels: [data]
+body:
+  - type: input
+    id: structure
+    attributes:
+      label: Structure number or location
+      description: NBI structure number from the bridge panel, or a share link.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong?
+      description: For example, "posted 15 tons on the sign but Spanweight says 20", or "matched to the wrong road".
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: >
+        Spanweight is a planning aid. Posted signs, embargoes and the county engineer always govern.
+        If a bridge is unsafe right now, contact the county, not this issue tracker.

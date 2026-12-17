@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+package-lock.json
+LICENSE
+packages/clearance/LICENSE
+apps/web/public/regions
+tools/data/test/fixtures
+playwright-report
+test-results
+CHANGELOG.md
+packages/router/LICENSE

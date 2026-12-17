@@ -1,0 +1,54 @@
+{
+  "name": "spanweight",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Farm machinery routes around weak bridges: per-machine bridge clearance and offline route planning.",
+  "license": "AGPL-3.0-or-later",
+  "author": "Joel Stain Lobo",
+  "homepage": "https://lobojoel2003.github.io/Spanweight/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lobojoel2003/Spanweight.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lobojoel2003/Spanweight/issues"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/clearance",
+    "packages/router",
+    "tools/data",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "npm run build -w @spanweight/clearance -w @spanweight/router && npm run data:demo && npm run build -w @spanweight/web",
+    "build:libs": "npm run build -w @spanweight/clearance -w @spanweight/router",
+    "data:demo": "npm run demo -w @spanweight/data",
+    "dev": "npm run build:libs && npm run data:demo && npm run dev -w @spanweight/web",
+    "preview": "npm run preview -w @spanweight/web",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "npm run test:e2e -w @spanweight/web",
+    "typecheck": "tsc -b packages/clearance packages/router tools/data apps/web",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test",
+    "release:version": "node scripts/release.mjs",
+    "clean": "rm -rf packages/*/dist apps/web/dist tools/data/dist coverage apps/web/public/regions/demo.json"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.0.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

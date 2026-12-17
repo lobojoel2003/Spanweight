@@ -1,0 +1,44 @@
+name: Build a county region
+
+# Builds a region file from OpenStreetMap (Overpass API) and the FHWA National
+# Bridge Inventory, and attaches it to a release if asked.
+on:
+  workflow_dispatch:
+    inputs:
+      preset:
+        description: Preset area (audubon-ia, hardin-ia)
+        default: audubon-ia
+        required: true
+      nbi_year:
+        description: National Bridge Inventory year
+        default: '2024'
+        required: true
+      release_tag:
+        description: Attach the region to this release tag (optional)
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-region:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:libs
+      - name: Build region
+        run: npm run region -w @spanweight/data -- --preset "${{ inputs.preset }}" --nbi-year "${{ inputs.nbi_year }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: region-${{ inputs.preset }}
+          path: tools/data/out/*.json
+      - name: Attach to release
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ inputs.release_tag }}" tools/data/out/*.json --clobber

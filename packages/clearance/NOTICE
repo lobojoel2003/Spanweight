@@ -1,0 +1,9 @@
+@spanweight/clearance
+Copyright 2026 Joel Stain Lobo and Spanweight contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Reference live loads (AASHTO HS20-44 / MS18 truck and lane, HL-93 design truck,
+design tandem and design lane) are public engineering definitions. National Bridge
+Inventory item definitions follow the FHWA "Recording and Coding Guide for the
+Structure Inventory and Appraisal of the Nation's Bridges" (FHWA-PD-96-001).

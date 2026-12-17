@@ -1,0 +1,30 @@
+name: Bug report
+description: Something in Spanweight does not work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead. A share link to the route helps a lot.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and build
+      description: From About in the app, e.g. "v1.0.0 · build 12 · abc1234".
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Web app (desktop)
+        - Web app (phone or tablet)
+        - Installed app (offline)
+        - '@spanweight/clearance library'
+        - Region builder (tools/data)
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else

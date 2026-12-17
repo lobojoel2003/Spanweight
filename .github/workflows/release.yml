@@ -1,0 +1,116 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)build a release for, e.g. v1.0.0
+        required: true
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+
+      - name: Check the tag matches package.json
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          if [ "v$VERSION" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match package.json version $VERSION"
+            exit 1
+          fi
+          for p in packages/clearance packages/router apps/web tools/data; do
+            V=$(node -p "require('./$p/package.json').version")
+            [ "$V" = "$VERSION" ] || { echo "::error::$p is at $V, expected $VERSION"; exit 1; }
+          done
+
+      - name: Verify
+        run: |
+          npm run format:check
+          npm run lint
+          npm run typecheck
+          npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          SPANWEIGHT_BUILD_NUMBER: ${{ github.run_number }}
+
+      - name: Package release assets
+        run: |
+          mkdir -p release
+          (cd apps/web/dist && zip -qr "../../../release/spanweight-web-${TAG}.zip" .)
+          npm pack -w @spanweight/clearance -w @spanweight/router --pack-destination release
+          cp apps/web/public/regions/demo.json "release/spanweight-demo-region-${TAG}.json"
+          cat > release/BUILD-INFO.txt <<INFO
+          Spanweight ${TAG}
+          Build number: ${{ github.run_number }}
+          Commit: ${GITHUB_SHA}
+          Built: $(date -u +%Y-%m-%dT%H:%M:%SZ)
+          Node: $(node --version)
+          INFO
+          (cd release && sha256sum * > SHA256SUMS.txt)
+          ls -la release
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" { found=1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release/NOTES.md
+          if [ ! -s release/NOTES.md ]; then echo "Release $TAG" > release/NOTES.md; fi
+          {
+            echo ""
+            echo "---"
+            echo "**Build** ${{ github.run_number }} · commit \`${GITHUB_SHA::7}\` · [web app](https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/)"
+          } >> release/NOTES.md
+          cat release/NOTES.md
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: Spanweight ${{ env.TAG }}
+          body_path: release/NOTES.md
+          prerelease: ${{ contains(env.TAG, '-') }}
+          files: |
+            release/*.zip
+            release/*.tgz
+            release/*.json
+            release/BUILD-INFO.txt
+            release/SHA256SUMS.txt
+
+      - name: Publish libraries to npm (when NPM_TOKEN is set)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "NPM_TOKEN is not set; skipping npm publish."
+            exit 0
+          fi
+          npm publish -w @spanweight/clearance --provenance --access public
+          npm publish -w @spanweight/router --provenance --access public

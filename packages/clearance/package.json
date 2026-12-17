@@ -1,0 +1,56 @@
+{
+  "name": "@spanweight/clearance",
+  "version": "1.0.0",
+  "description": "Turn bridge posting, load rating and width into a pass / caution / fail verdict for a specific farm machine, loaded or empty.",
+  "license": "Apache-2.0",
+  "author": "Joel Stain Lobo",
+  "homepage": "https://github.com/lobojoel2003/Spanweight/tree/main/packages/clearance#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lobojoel2003/Spanweight.git",
+    "directory": "packages/clearance"
+  },
+  "bugs": {
+    "url": "https://github.com/lobojoel2003/Spanweight/issues"
+  },
+  "keywords": [
+    "bridge",
+    "load-rating",
+    "nbi",
+    "national-bridge-inventory",
+    "agriculture",
+    "farm-equipment",
+    "routing",
+    "implements-of-husbandry",
+    "hs20",
+    "hl93"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "prepack": "npm run build"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

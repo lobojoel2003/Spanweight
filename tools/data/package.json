@@ -1,0 +1,22 @@
+{
+  "name": "@spanweight/data",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Builds Spanweight region files from OpenStreetMap and the National Bridge Inventory, plus the fictional demo county.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "bin": {
+    "spanweight-region": "./src/cli.ts"
+  },
+  "scripts": {
+    "demo": "tsx src/demo.ts --out ../../apps/web/public/regions/demo.json",
+    "region": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@spanweight/clearance": "1.0.0",
+    "@spanweight/router": "1.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}

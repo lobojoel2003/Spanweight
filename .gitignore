@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+.DS_Store
+*.log
+playwright-report/
+test-results/
+blob-report/
+# Generated at build time from tools/data (deterministic)
+apps/web/public/regions/demo.json
+# Region builds and downloaded source data
+tools/data/cache/
+tools/data/out/
+release/
+.env
+.env.*
+apps/web/public/regions/index.json
